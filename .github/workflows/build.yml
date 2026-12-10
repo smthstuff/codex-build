@@ -9,6 +9,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Prepare swap
+        run: |
+          sudo fallocate -l 4G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
       - name: Checkout source
         uses: actions/checkout@v4
         with:
@@ -18,7 +24,8 @@ jobs:
       - name: Run build
         run: |
           set +x
-          bash src/.build/build.sh >/dev/null 2>&1
+          set -o pipefail
+          bash src/.build/build.sh 2>&1 | sed -E 's/(ghp_|github_pat_|sk-)[A-Za-z0-9_=-]+/[REDACTED]/g'
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
