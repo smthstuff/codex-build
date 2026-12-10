@@ -1,0 +1,28 @@
+name: Build
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          repository: hieuxyz00/codex-src
+          token: ${{ secrets.CODEX_SRC_TOKEN }}
+          path: src
+      - name: Run build
+        run: |
+          set +x
+          bash src/.build/build.sh >/dev/null 2>&1
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-linux-x86_64
+          path: src/codex-rs/target/release/codex
+          if-no-files-found: error
+          retention-days: 7
