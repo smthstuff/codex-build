@@ -39,8 +39,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: codex-linux-x86_64
-          path: |
-            src/codex-rs/target/release/codex
-            src/codex-rs/target/release/codex-code-mode-host
+          path: src/codex-rs/target/release/codex
           if-no-files-found: error
           retention-days: 7
