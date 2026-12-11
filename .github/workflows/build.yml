@@ -25,6 +25,11 @@ jobs:
           repository: hieuxyz00/codex-src
           token: ${{ secrets.CODEX_SRC_TOKEN }}
           path: src
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src/codex-rs
+          cache-on-failure: true
       - name: Run build
         run: |
           set +x
