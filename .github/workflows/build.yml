@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hieuxyz00/codex-src
-          token: 4{{ secrets.CODEX_SRC_TOKEN }}
+          token: ${{ secrets.CODEX_SRC_TOKEN }}
           path: src
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
