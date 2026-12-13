@@ -3,10 +3,8 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,22 +17,40 @@ jobs:
           sudo mkswap /mnt/swapfile2
           sudo swapon /mnt/swapfile2
           free -h
-      - name: Checkout source
+      - name: Checkout build workflow repository
+        uses: actions/checkout@v4
+        with:
+          path: builder
+      - name: Checkout patched Codex source
         uses: actions/checkout@v4
         with:
           repository: hieuxyz00/codex-src
-          token: ${{ secrets.CODEX_SRC_TOKEN }}
+          token: 4{{ secrets.CODEX_SRC_TOKEN }}
           path: src
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src/codex-rs
           cache-on-failure: true
-      - name: Run build
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.11
+        with:
+          version: v0.16.0
+      - name: Run build with compiler cache
+        working-directory: src
+        env:
+          SCCACHE_GHA_ENABLED: 'true'
+          RUSTC_WRAPPER: sccache
+          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
         run: |
-          set +x
-          set -o pipefail
-          bash src/.build/build.sh 2>&1 | sed -E 's/(ghp_|github_pat_|sk-)[A-Za-z0-9_=-]+/[REDACTED]/g'
+          set -euo pipefail
+          bash .build/build.sh 2>&1 | sed -E 's/(ghp_|github_pat_|sk-)[A-Za-z0-9_=-]+/[REDACTED]/g'
+      - name: Show compiler-cache statistics
+        if: always()
+        run: sccache --show-stats || true
+      - name: Verify binary
+        working-directory: src/codex-rs/target/release
+        run: ./codex --version
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
