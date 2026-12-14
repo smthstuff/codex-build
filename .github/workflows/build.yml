@@ -22,12 +22,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: builder
+          persist-credentials: false
       - name: Checkout patched Codex source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hieuxyz00/codex-src
           token: ${{ secrets.CODEX_SRC_TOKEN }}
           path: src
+          persist-credentials: false
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
