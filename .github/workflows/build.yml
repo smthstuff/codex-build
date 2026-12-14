@@ -34,9 +34,13 @@ jobs:
         working-directory: src/codex-rs
         run: |
           set -euo pipefail
-          rustc --version
+          channel=$(python3 -I -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')
+          [[ "$channel" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          rustup toolchain install "$channel" --profile minimal --no-self-update \
+            --component clippy --component rustfmt --component rust-src
+          RUSTUP_AUTO_INSTALL=0 rustc --version
           toolchain=$(rustup show active-toolchain | cut -d ' ' -f 1)
-          [[ "$toolchain" =~ ^[0-9]+\.[0-9]+\.[0-9]+-x86_64-unknown-linux-gnu$ ]]
+          [[ "$toolchain" == "$channel-x86_64-unknown-linux-gnu" ]]
           echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
