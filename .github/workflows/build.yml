@@ -9,8 +9,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Prepare swap
+      - name: Prepare runner
         run: |
+          git config --global init.defaultBranch main
           swapon --show || true
           sudo fallocate -l 6G /mnt/swapfile2 || sudo dd if=/dev/zero of=/mnt/swapfile2 bs=1M count=6144
           sudo chmod 600 /mnt/swapfile2
@@ -18,11 +19,11 @@ jobs:
           sudo swapon /mnt/swapfile2
           free -h
       - name: Checkout build workflow repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: builder
       - name: Checkout patched Codex source
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hieuxyz00/codex-src
           token: ${{ secrets.CODEX_SRC_TOKEN }}
@@ -52,7 +53,7 @@ jobs:
         working-directory: src/codex-rs/target/release
         run: ./codex --version
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: codex-linux-x86_64
           path: src/codex-rs/target/release/codex
