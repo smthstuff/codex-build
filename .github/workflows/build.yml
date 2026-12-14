@@ -30,6 +30,14 @@ jobs:
           token: ${{ secrets.CODEX_SRC_TOKEN }}
           path: src
           persist-credentials: false
+      - name: Select the workspace compiler before computing the cache key
+        working-directory: src/codex-rs
+        run: |
+          set -euo pipefail
+          rustc --version
+          toolchain=$(rustup show active-toolchain | cut -d ' ' -f 1)
+          [[ "$toolchain" =~ ^[0-9]+\.[0-9]+\.[0-9]+-x86_64-unknown-linux-gnu$ ]]
+          echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
         with:
