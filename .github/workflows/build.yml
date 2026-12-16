@@ -73,3 +73,11 @@ jobs:
           path: src/codex-rs/target/release/codex
           if-no-files-found: error
           retention-days: 7
+      - name: Upload encrypted failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: encrypted-build-diagnostics
+          path: src/.build/diagnostics.enc
+          if-no-files-found: ignore
+          retention-days: 7
